@@ -4,7 +4,7 @@
 GET {{baseUrl}}/anak-asuh
 
 ### GET satu
-GET {{baseUrl}}/anak-asuh/AA-2024-001
+GET {{baseUrl}}/anak-asuh/AA-2026-016
 
 ### POST
 POST {{baseUrl}}/anak-asuh
