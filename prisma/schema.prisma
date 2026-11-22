@@ -1,0 +1,39 @@
+generator client {
+      provider = "prisma-client-js"
+    }
+
+    datasource db {
+      provider = "postgresql"
+      url      = env("DATABASE_URL")
+    }
+
+    model AnakAsuh {
+      id                String   @id
+      nama              String
+      jenisKelamin      String
+      tempatLahir       String
+      tanggalLahir      DateTime
+      status            String   @default("Aktif")
+      statusPendidikan  String
+      sekolah           String?
+      kelas             String?
+      semester          String?
+      tahunMasuk        Int?
+      tahunLulus        Int?
+      golonganDarah     String
+      riwayatPenyakit   String?
+      alergi            String?
+      tanggalMasukPanti DateTime
+      asalDaerah        String
+      namaWali          String
+      teleponWali       String
+      keterangan        String?
+      foto              String?
+      dokumen           Json?
+      riwayatKegiatan   Json?
+      createdAt         DateTime @default(now())
+      updatedAt         DateTime @updatedAt
+
+      @@unique([nama, tanggalLahir])
+      @@map("anak_asuh")
+    }
