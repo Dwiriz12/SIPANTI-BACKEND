@@ -24,6 +24,21 @@ Endpoint yang tersedia:
 - PATCH /anak-asuh/:id untuk mengubah sebagian data
 - DELETE /anak-asuh/:id untuk menghapus data
 
+## Week 10 - REST API + PostgreSQL + Prisma
+
+Pada week 10 penyimpanan data dipindahkan dari array memori ke database PostgreSQL menggunakan Prisma ORM, sehingga data tersimpan permanen.
+
+- Database PostgreSQL bernama sipanti.
+- Model AnakAsuh didefinisikan di prisma/schema.prisma dengan field sesuai data anak asuh.
+- Migrasi dijalankan dengan npx prisma migrate dev sehingga tabel anak_asuh terbentuk.
+- Sebanyak 15 data awal diisi melalui prisma/seed.mjs.
+- PrismaService dibuat sebagai provider dan didaftarkan lewat PrismaModule.
+- Service anak asuh memakai Prisma Client untuk create, read, update, dan delete.
+- Controller tidak diubah, masih memanggil service yang sama.
+- Data tetap tersimpan setelah server di-restart.
+- Endpoint tambahan GET /anak-asuh/statistik menampilkan jumlah total, aktif, dan alumni.
+- Screenshot tahapan serta tampilan desktop dan mobile ada di docs/ss/week 10.
+
 ## Menjalankan
 
 Prasyarat: Node.js 24 atau lebih baru.
@@ -36,3 +51,5 @@ Server berjalan di http://localhost:3000.
 ## Pengujian
 
 Endpoint diuji memakai REST Client di VS Code melalui file anak-asuh.http, mulai dari GET, POST, PATCH, DELETE, sampai pengujian error 404 dan 409. Screenshot hasil pengujian ada di docs/ss/week 9/.
+
+Pengujian week 10 meliputi GET semua, GET satu, POST, PATCH, DELETE, GET data yang tidak ada, dan GET statistik. Screenshot pengujian week 10 ada di docs/ss/week 10/.
