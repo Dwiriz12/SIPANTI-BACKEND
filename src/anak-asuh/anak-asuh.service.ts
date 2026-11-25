@@ -19,6 +19,20 @@ export class AnakAsuhService {
       this.lengkapi(anak));
   }
 
+  async statistik() {
+    const total = await this.prisma.anakAsuh.count();
+
+    const aktif = await this.prisma.anakAsuh.count({
+      where: { status: 'Aktif' },
+    });
+
+    const alumni = await this.prisma.anakAsuh.count({
+      where: { status: 'Alumni' },
+    });
+
+    return { total, aktif, alumni };
+  }
+
   async findOne(id: string) {
     const anak = await
       this.prisma.anakAsuh.findUnique({

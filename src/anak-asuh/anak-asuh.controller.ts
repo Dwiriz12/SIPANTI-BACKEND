@@ -18,6 +18,11 @@ export class AnakAsuhController {
     return this.anakAsuhService.findAll();
   }
 
+  @Get('statistik')
+  statistik() {
+    return this.anakAsuhService.statistik();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.anakAsuhService.findOne(id);

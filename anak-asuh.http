@@ -3,6 +3,9 @@
 ### GET semua
 GET {{baseUrl}}/anak-asuh
 
+### Statistik
+GET {{baseUrl}}/anak-asuh/statistik
+
 ### GET satu
 GET {{baseUrl}}/anak-asuh/AA-2026-016
 
