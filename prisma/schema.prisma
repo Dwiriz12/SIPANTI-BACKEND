@@ -37,3 +37,14 @@ generator client {
       @@unique([nama, tanggalLahir])
       @@map("anak_asuh")
     }
+
+model User {
+      id           String   @id @default(uuid())
+      nama         String
+      email        String   @unique
+      passwordHash String   @map("password_hash")
+      createdAt    DateTime @default(now()) @map("created_at")
+      updatedAt    DateTime @updatedAt @map("updated_at")
+
+      @@map("users")
+    }
