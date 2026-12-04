@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:3000
+
+### Register pengurus
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Indri Pengurus",
+  "email": "indri@sipanti.test",
+  "password": "rahasia123"
+}
+
+### Register email sama 
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Indri Pengurus",
+  "email": "indri@sipanti.test",
+  "password": "rahasia123"
+}
+
+### Register password pendek 
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Tes Pendek",
+  "email": "pendek@sipanti.test",
+  "password": "123"
+}
