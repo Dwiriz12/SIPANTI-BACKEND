@@ -58,4 +58,13 @@ Authorization: Bearer tokenpalsu123
 
 ### 8 GET anak asuh pakai token
 GET {{baseUrl}}/anak-asuh
-Authorization: Bearer {{isi token}}
+Authorization: Bearer {{token}}
+
+### 9 Login berkali-kali
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "indri@sipanti.test",
+  "password": "salahbanget"
+}
