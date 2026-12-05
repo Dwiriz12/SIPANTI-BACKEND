@@ -1,9 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { AnakAsuhService } from './anak-asuh.service.js';
 import { CreateAnakAsuhDto } from './dto/create-anak-asuh.dto.js';
 import { UpdateAnakAsuhDto } from './dto/update-anak-asuh.dto.js';
 
 @Controller('anak-asuh')
+@UseGuards(JwtAuthGuard)
 export class AnakAsuhController {
   constructor(private readonly anakAsuhService:
     AnakAsuhService) { }
