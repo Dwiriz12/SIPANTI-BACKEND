@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:3000
+@token = TEMPEL_TOKEN_DARI_LOGIN
 
-### Register pengurus
+### 1 Register pengurus
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -10,7 +11,7 @@ Content-Type: application/json
   "password": "rahasia123"
 }
 
-### Register email sama 
+### 2 Register email sama
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -20,7 +21,7 @@ Content-Type: application/json
   "password": "rahasia123"
 }
 
-### Register password pendek 
+### 3 Register password pendek
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -29,3 +30,32 @@ Content-Type: application/json
   "email": "pendek@sipanti.test",
   "password": "123"
 }
+
+### 4 Login berhasil
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "indri@sipanti.test",
+  "password": "rahasia123"
+}
+
+### 5 Login password salah
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "indri@sipanti.test",
+  "password": "salahbanget"
+}
+
+### 6 GET anak asuh tanpa token
+GET {{baseUrl}}/anak-asuh
+
+### 7 GET anak asuh token asal
+GET {{baseUrl}}/anak-asuh
+Authorization: Bearer tokenpalsu123
+
+### 8 GET anak asuh pakai token
+GET {{baseUrl}}/anak-asuh
+Authorization: Bearer {{isi token}}
