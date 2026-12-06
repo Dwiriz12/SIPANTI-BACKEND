@@ -39,6 +39,38 @@ Pada week 10 penyimpanan data dipindahkan dari array memori ke database PostgreS
 - Endpoint tambahan GET /anak-asuh/statistik menampilkan jumlah total, aktif, dan alumni.
 - Screenshot tahapan serta tampilan desktop dan mobile ada di docs/ss/week 10.
 
+## Week 11 - JWT Auth + Keamanan Dasar
+
+Pada week 11 ditambahkan autentikasi dengan JWT dan beberapa lapisan keamanan dasar. Sebelumnya semua endpoint terbuka, sekarang data anak asuh hanya bisa diakses setelah login.
+
+Bagian yang menangani JWT Auth:
+
+- Tabel users dibuat melalui migrasi Prisma. Kolomnya id, nama, email yang unik, dan password_hash. Password asli tidak pernah disimpan.
+- Register ada di AuthService.register. Password di-hash memakai bcrypt.hash dengan cost 10 sebelum disimpan. Respons register memakai select sehingga password_hash tidak ikut dikembalikan. Kalau email sudah terdaftar, server membalas 409.
+- Login ada di AuthService.login. Password yang dikirim dicocokkan dengan hash di database memakai bcrypt.compare. Kalau cocok, server menerbitkan token dengan jwt.signAsync berisi sub dan email, ditandatangani memakai JWT_SECRET dari environment variable. Token berlaku 15 menit. Kalau email tidak ditemukan atau password salah, pesan errornya sengaja dibuat sama supaya tidak bisa dipakai menebak email mana yang terdaftar.
+- JwtAuthGuard di src/auth/jwt-auth.guard.ts mengambil token dari header Authorization dengan format Bearer. Token diverifikasi memakai jwt.verifyAsync, yang sekaligus memeriksa tanda tangan dan masa berlaku. Kalau header tidak ada, formatnya salah, atau token tidak valid, guard melempar 401 Unauthorized.
+- Guard dipasang di AnakAsuhController memakai UseGuards, sehingga seluruh endpoint anak asuh otomatis privat.
+- Di frontend, token disimpan di localStorage lewat layanan auth, lalu dilampirkan pada setiap permintaan oleh anakAsuhApi. Halaman dashboard, data anak, tambah, dan edit dibungkus ProtectedRoute supaya tidak bisa dibuka tanpa login.
+
+Bagian yang menangani keamanan dasar:
+
+- Security header dipasang dengan helmet di src/main.ts. Header yang muncul antara lain Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options nosniff, X-Frame-Options, dan Referrer-Policy.
+- Rate limiting memakai ThrottlerModule yang didaftarkan sebagai APP_GUARD di AppModule, dengan batas 10 permintaan per menit. Endpoint login diberi batas lebih ketat lewat decorator Throttle, yaitu 5 percobaan per menit. Percobaan melebihi batas dibalas 429 Too Many Requests. Ini melengkapi bcrypt, karena bcrypt memperlambat tiap percobaan sedangkan rate limiting membatasi jumlahnya.
+- Validasi input memakai DTO dan ValidationPipe global dengan whitelist, sehingga properti asing dibuang dan tipe data dikonversi.
+
+Mitigasi ancaman:
+
+- SQL Injection. Semua akses database memakai Prisma Client, misalnya prisma.user.findUnique dan prisma.anakAsuh.create. Prisma mengirim nilai sebagai parameter terpisah, bukan menyambungnya ke string query, sehingga input seperti tanda kutip tidak bisa mengubah perintah SQL. Tidak ada query mentah yang disusun dari input pengguna.
+- XSS. Di sisi backend, helmet mengaktifkan Content-Security-Policy yang membatasi sumber skrip, ditambah X-Content-Type-Options nosniff supaya browser tidak menebak tipe konten. Di sisi frontend, React menampilkan data sebagai teks lewat JSX sehingga karakter HTML di-escape otomatis, dan tidak ada pemakaian dangerouslySetInnerHTML.
+- CSRF. Token dikirim lewat header Authorization, bukan cookie. Browser tidak melampirkan header ini secara otomatis pada permintaan dari situs lain, sehingga permintaan palsu dari domain asing tidak membawa kredensial. CORS juga dibatasi pada origin frontend.
+
+Endpoint autentikasi yang tersedia:
+
+- POST /auth/register untuk membuat akun pengurus
+- POST /auth/login untuk masuk dan mendapatkan accessToken
+
+Screenshot pengujian ada di docs/ss/week 11, meliputi respons register, isi tabel users yang menunjukkan password sudah ter-hash, respons login yang berisi accessToken, header Authorization Bearer pada tab Network, respons 401 tanpa token dan dengan token salah, security header, serta respons 429.
+
 ## Menjalankan
 
 Prasyarat: Node.js 24 atau lebih baru.
@@ -53,3 +85,5 @@ Server berjalan di http://localhost:3000.
 Endpoint diuji memakai REST Client di VS Code melalui file anak-asuh.http, mulai dari GET, POST, PATCH, DELETE, sampai pengujian error 404 dan 409. Screenshot hasil pengujian ada di docs/ss/week 9/.
 
 Pengujian week 10 meliputi GET semua, GET satu, POST, PATCH, DELETE, GET data yang tidak ada, dan GET statistik. Screenshot pengujian week 10 ada di docs/ss/week 10/.
+
+Pengujian week 11 meliputi register berhasil, register email duplikat, register password terlalu pendek, login berhasil, login password salah, akses endpoint privat tanpa token, dengan token salah, dan dengan token benar, sampai percobaan login berulang yang menghasilkan 429. Pengujian memakai file auth.http di REST Client dan browser untuk melihat header Authorization pada tab Network. Screenshot pengujian week 11 ada di docs/ss/week 11/.
